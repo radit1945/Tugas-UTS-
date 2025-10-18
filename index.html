@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manajemen Data Buku - jQuery</title>
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background-color: #f5f7fa;
+      margin: 0;
+      padding: 0;
+    }
+    header {
+      background-color: #4a90e2;
+      color: white;
+      text-align: center;
+      padding: 15px 0;
+      font-size: 22px;
+      letter-spacing: 1px;
+    }
+    .container {
+      max-width: 800px;
+      margin: 40px auto;
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+      padding: 20px 30px;
+    }
+    h2 {
+      text-align: center;
+      color: #333;
+    }
+    form {
+      margin-bottom: 20px;
+    }
+    input, button {
+      padding: 10px;
+      margin: 5px 0;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 14px;
+      width: 100%;
+    }
+    button {
+      background-color: #4a90e2;
+      color: white;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    button:hover {
+      background-color: #357abd;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+    }
+    th, td {
+      padding: 10px;
+      border-bottom: 1px solid #ddd;
+      text-align: center;
+    }
+    th {
+      background-color: #f0f0f0;
+    }
+    .action-btn {
+      padding: 5px 8px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      color: white;
+    }
+    .edit-btn { background-color: #ffa500; }
+    .delete-btn { background-color: #e74c3c; }
+    .search-box {
+      margin: 10px 0;
+    }
+  </style>
+</head>
+<body>
+
+  <header>📚 Aplikasi Manajemen Data Buku (jQuery)</header>
+  <div class="container">
+    <h2>Tambah Buku</h2>
+    <form id="bookForm">
+      <input type="text" id="judul" placeholder="Judul Buku" required>
+      <input type="text" id="penulis" placeholder="Penulis" required>
+      <input type="number" id="tahun" placeholder="Tahun Terbit" required>
+      <button type="submit">Tambah Buku</button>
+    </form>
+
+    <div class="search-box">
+      <input type="text" id="search" placeholder="Cari buku berdasarkan judul...">
+    </div>
+
+    <table id="bookTable">
+      <thead>
+        <tr>
+          <th>No</th>
+          <th>Judul</th>
+          <th>Penulis</th>
+          <th>Tahun</th>
+          <th>Aksi</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <script>
+    $(document).ready(function(){
+      let books = JSON.parse(localStorage.getItem("books")) || [];
+      let editIndex = null;
+
+      function renderTable(){
+        let tbody = $("#bookTable tbody");
+        tbody.empty();
+        books.forEach((book, index) => {
+          tbody.append(`
+            <tr>
+              <td>${index + 1}</td>
+              <td>${book.judul}</td>
+              <td>${book.penulis}</td>
+              <td>${book.tahun}</td>
+              <td>
+                <button class="action-btn edit-btn" data-index="${index}">Edit</button>
+                <button class="action-btn delete-btn" data-index="${index}">Hapus</button>
+              </td>
+            </tr>
+          `);
+        });
+        localStorage.setItem("books", JSON.stringify(books));
+      }
+
+      renderTable();
+
+      $("#bookForm").submit(function(e){
+        e.preventDefault();
+        let judul = $("#judul").val().trim();
+        let penulis = $("#penulis").val().trim();
+        let tahun = $("#tahun").val().trim();
+
+        if(editIndex === null){
+          books.push({ judul, penulis, tahun });
+        } else {
+          books[editIndex] = { judul, penulis, tahun };
+          editIndex = null;
+        }
+
+        $(this)[0].reset();
+        renderTable();
+      });
+
+      $("#bookTable").on("click", ".delete-btn", function(){
+        let index = $(this).data("index");
+        if(confirm("Yakin ingin menghapus buku ini?")){
+          books.splice(index, 1);
+          renderTable();
+        }
+      });
+
+      $("#bookTable").on("click", ".edit-btn", function(){
+        editIndex = $(this).data("index");
+        let book = books[editIndex];
+        $("#judul").val(book.judul);
+        $("#penulis").val(book.penulis);
+        $("#tahun").val(book.tahun);
+      });
+
+      $("#search").on("keyup", function(){
+        let value = $(this).val().toLowerCase();
+        $("#bookTable tbody tr").filter(function(){
+          $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1)
+        });
+      });
+    });
+  </script>
+
+</body>
+</html>
